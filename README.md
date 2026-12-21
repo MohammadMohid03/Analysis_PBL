@@ -1,7 +1,26 @@
 # Exam Timetable Generator using Graph Coloring
 
-An Analysis of Algorithms PBL project. It schedules university exams so that **no student
-has two exams at the same time**, while using **as few exam slots as possible**.
+**Course:** Analysis of Algorithms · **Project-Based Learning (PBL), final submission**
+
+A web app that schedules university exams so that **no student has two exams at the same time**,
+while using **as few exam slots as possible**.
+
+## Team
+
+| Member | Role |
+|---|---|
+| Mohammad Mohid | Team leader |
+| Abdullah | Member |
+| Abdul Mateen Amir | Member |
+| Shakar Afzal | Member |
+| Salman | Member |
+
+## Problem statement
+
+Universities often build exam timetables by hand. With hundreds of students and dozens of
+courses, it is easy to miss a clash, where one student has two exams in the same slot, and
+hand-made timetables often use more days than needed. Our app takes the list of which student
+takes which course and builds a clash-free timetable automatically.
 
 The problem is modelled as **graph coloring**:
 
@@ -25,6 +44,28 @@ Overall: **O(V log V + E)** time and **O(V + E)** space.
 
 The app runs both methods. If BFS proves 2 slots are enough and greedy needed more, the BFS
 timetable is used (2 is the minimum whenever any clash exists). Otherwise the greedy timetable is used.
+
+### Why these algorithms
+
+- **Merge Sort:** placing the most-clashing courses first leaves the most room for them. Merge Sort is
+  O(V log V) in every case (Quick Sort can be O(n²)) and it is stable, so results are repeatable.
+- **Greedy:** finding the true minimum number of slots is NP-hard, so an exact method would take
+  exponential time. Greedy is fast, always clash-free, and never uses more than Δ + 1 slots
+  (Δ = most clashes of any one course).
+- **BFS:** Greedy can be fooled (see the crown dataset below). BFS checks in linear time whether
+  2 slots are enough and catches that case.
+
+### Complexity summary
+
+| Step | Time | Space |
+|---|---|---|
+| Build clash graph | O(S · k²) | O(V + E) |
+| Merge Sort | O(V log V) | O(V) |
+| Greedy coloring | O(V + E) after sorting | O(V) |
+| BFS 2-slot check | O(V + E) | O(V) |
+
+V = courses, E = clashing pairs, S = students, k = most courses per student.
+The full step-by-step analysis, pseudocode and dry run are in the project report.
 
 ## Features
 
@@ -68,6 +109,17 @@ python benchmark.py
 
 This prints a timing table and writes `benchmark_results.csv`.
 
+Results from our run (times depend on the computer):
+
+| Courses V | Clashes E | Merge Sort (ms) | Greedy incl. sort (ms) | Slots | BFS (ms) |
+|---|---|---|---|---|---|
+| 100 | 1,063 | 0.30 | 1.12 | 11 | 0.12 |
+| 400 | 4,661 | 1.60 | 5.02 | 12 | 0.40 |
+| 1,600 | 19,049 | 11.41 | 24.88 | 12 | 1.51 |
+| 3,200 | 38,252 | 19.82 | 66.59 | 12 | 3.59 |
+
+When the input doubles, the time roughly doubles, matching the O(V log V + E) analysis.
+
 ## Input format
 
 Text, one student per line:
@@ -93,6 +145,15 @@ Ali,MTH101
 | `2_medium_university.txt` | Realistic: 45 students, 3 years | 16 | 58 | 7 | No | 7 |
 | `3_crown_worst_case.txt` | Greedy's bad case | 8 | 12 | **4** | **Yes, 2 slots** | 2 |
 | `4_dense_complete.txt` | Every pair clashes (K₆) | 6 | 15 | 6 | No | 6 |
+
+In all four cases the final number of slots is the minimum possible, and every timetable is
+checked to be clash-free. The test suite (`tests/`) has 74 tests, including brute-force
+comparisons on random small graphs.
+
+## Technologies
+
+Python 3 and Flask (server), HTML, CSS and JavaScript (interface), vis-network (graph drawing),
+pytest (tests). Merge Sort, Greedy coloring and BFS are written by hand; no graph library is used.
 
 ## Project structure
 
