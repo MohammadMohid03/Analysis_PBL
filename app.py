@@ -8,9 +8,7 @@ from datetime import date
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from timetable.coloring import (
-    BACKTRACK_MAX_VERTICES, SearchLimitExceeded, run_algorithm,
-)
+from timetable.coloring import schedule
 from timetable.graph_builder import (
     build_conflict_graph, edge_count, parse_enrollment_csv, parse_enrollment_text,
 )
@@ -43,7 +41,6 @@ def solve():
     data = request.get_json(silent=True) or {}
     text = data.get("text", "")
     fmt = data.get("format", "text")
-    algorithms = data.get("algorithms") or ["welsh_powell", "dsatur", "backtracking"]
 
     try:
         enrollments = parse_enrollment_csv(text) if fmt == "csv" else parse_enrollment_text(text)
@@ -59,25 +56,13 @@ def solve():
 
     graph, weights = build_conflict_graph(enrollments)
 
-    results = {}
-    for name in algorithms:
-        if name == "backtracking" and len(graph) > BACKTRACK_MAX_VERTICES:
-            results[name] = {"algorithm": "Backtracking (exact)", "skipped":
-                             f"Skipped: exact search is exponential, limited to "
-                             f"{BACKTRACK_MAX_VERTICES} courses (this input has {len(graph)})."}
-            continue
-        try:
-            res = run_algorithm(name, graph)
-        except SearchLimitExceeded:
-            results[name] = {"algorithm": "Backtracking (exact)",
-                             "skipped": "Stopped: search step limit reached (input too hard)."}
-            continue
-        except KeyError:
-            return jsonify({"error": f"Unknown algorithm '{name}'"}), 400
-        tt = build_timetable(res["coloring"], enrollments, start, sessions, skip_weekends)
-        res["timetable"] = tt
-        res["students"] = student_schedule(res["coloring"], enrollments, tt)
-        results[name] = res
+    run = schedule(graph)
+    results = {"greedy": run["greedy"], "bfs": run["bfs"]}
+    for res in results.values():
+        if res["coloring"] or not graph:  # BFS has no timetable when 2 slots are impossible
+            tt = build_timetable(res["coloring"], enrollments, start, sessions, skip_weekends)
+            res["timetable"] = tt
+            res["students"] = student_schedule(res["coloring"], enrollments, tt)
 
     return jsonify({
         "stats": {
@@ -89,6 +74,7 @@ def solve():
         "nodes": [{"id": c, "degree": len(graph[c])} for c in sorted(graph)],
         "edges": [{"from": a, "to": b, "shared": w} for (a, b), w in sorted(weights.items())],
         "results": results,
+        "chosen": run["chosen"],
     })
 
 

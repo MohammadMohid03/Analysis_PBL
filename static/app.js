@@ -40,12 +40,9 @@ $("run").addEventListener("click", solve);
 
 async function solve() {
   $("error").textContent = "";
-  const algorithms = [...document.querySelectorAll("fieldset input:checked")].map((c) => c.value);
-  if (!algorithms.length) { $("error").textContent = "Select at least one algorithm."; return; }
   const body = {
     text: $("input").value,
     format: $("format").value,
-    algorithms,
     start_date: $("start").value,
     sessions: $("sessions").value.split("\n"),
     skip_weekends: $("weekends").checked,
@@ -77,35 +74,38 @@ function render() {
 
   renderComparison();
 
-  const ran = Object.entries(d.results).filter(([, r]) => !r.skipped);
+  const ran = Object.entries(d.results).filter(([, r]) => r.timetable);
   const viewSel = $("view-algo");
-  const prev = viewSel.value;
-  viewSel.innerHTML = ran.map(([k, r]) => `<option value="${k}">${r.algorithm} (${r.num_colors} slots)</option>`).join("");
-  if (ran.some(([k]) => k === prev)) viewSel.value = prev;
-  else if (ran.length) {
-    // default to the algorithm with the fewest slots
-    viewSel.value = ran.reduce((a, b) => (b[1].num_colors < a[1].num_colors ? b : a))[0];
-  }
+  viewSel.innerHTML = ran.map(([k, r]) =>
+    `<option value="${k}">${r.algorithm} (${r.num_colors} slots)${k === d.chosen ? " - final" : ""}</option>`).join("");
+  viewSel.value = d.chosen;  // always open on the final timetable
   renderView();
 }
 
 function renderComparison() {
-  const results = Object.values(lastData.results);
-  const ran = results.filter((r) => !r.skipped);
-  const best = Math.min(...ran.map((r) => r.num_colors));
-  const rows = results.map((r) => r.skipped
-    ? `<tr><td>${r.algorithm}</td><td colspan="5" class="skip">${r.skipped}</td></tr>`
-    : `<tr>
-        <td>${r.algorithm}</td>
-        <td class="num ${r.num_colors === best ? "best" : ""}">${r.num_colors}</td>
-        <td class="num">${r.time_ms}</td>
-        <td class="num">${r.operations.toLocaleString()}</td>
-        <td>${r.valid ? "Yes" : "<b style='color:var(--bad)'>NO</b>"}</td>
-        <td>${r.optimal ? "Proven minimum" : "Heuristic"}</td>
-      </tr>`).join("");
+  const g = lastData.results.greedy;
+  const b = lastData.results.bfs;
+  const bfsResult = lastData.stats.courses === 0 ? "-"
+    : b.bipartite ? `Yes: ${b.num_colors} slot(s) are enough`
+    : `No: ${escapeHtml(b.conflict[0])} and ${escapeHtml(b.conflict[1])} form an odd cycle`;
   $("comparison").innerHTML = `<table>
-    <thead><tr><th>Algorithm</th><th>Exam slots</th><th>Time (ms)</th><th>Basic operations</th><th>Clash-free</th><th>Guarantee</th></tr></thead>
-    <tbody>${rows}</tbody></table>`;
+    <thead><tr><th>Algorithm</th><th>Result</th><th>Time (ms)</th><th>Basic operations</th><th>Clash-free</th></tr></thead>
+    <tbody>
+      <tr><td>Merge Sort + Greedy</td><td>${g.num_colors} slots</td><td class="num">${g.time_ms}</td>
+          <td class="num">${g.operations.toLocaleString()}</td><td>${g.valid ? "Yes" : "<b style='color:var(--bad)'>NO</b>"}</td></tr>
+      <tr><td>BFS 2-slot check</td><td>${bfsResult}</td><td class="num">${b.time_ms}</td>
+          <td class="num">${b.operations.toLocaleString()}</td><td>${b.bipartite ? (b.valid ? "Yes" : "NO") : "-"}</td></tr>
+    </tbody></table>`;
+  const chosen = lastData.results[lastData.chosen];
+  let why;
+  if (lastData.chosen === "bfs") {
+    why = `BFS found a 2-slot timetable, better than greedy's ${g.num_colors}. Two slots is the minimum whenever any clash exists, so this is optimal.`;
+  } else if (b.bipartite) {
+    why = `Greedy already uses ${g.num_colors} slot(s), as few as BFS, so the greedy timetable is used.`;
+  } else {
+    why = `2 slots are not possible (BFS found an odd cycle), so the greedy timetable is used.`;
+  }
+  $("final").innerHTML = `<b>Final timetable: ${chosen.num_colors} exam slot(s)</b> using ${chosen.algorithm}. ${why}`;
 }
 
 $("view-algo").addEventListener("change", renderView);
@@ -117,7 +117,11 @@ function renderView() {
   renderGraph(r);
   renderTimetable(r);
   renderStudents(r);
-  $("trace").innerHTML = r.trace.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+  // show both traces so the BFS steps are visible even when 2 slots fail
+  $("trace").innerHTML = ["greedy", "bfs"].map((k) => {
+    const res = lastData.results[k];
+    return `<h3>${res.algorithm}</h3><ol>${res.trace.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ol>`;
+  }).join("");
 }
 
 function renderGraph(r) {

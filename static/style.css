@@ -89,3 +89,9 @@ td.num { font-variant-numeric: tabular-nums; }
 #trace { font-family: Consolas, monospace; font-size: .85rem; max-height: 520px; overflow: auto; }
 #students { max-height: 520px; overflow: auto; margin-top: 8px; }
 footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 10px 0 24px; }
+.algo-box { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: .85rem; }
+.algo-box ol { margin: 6px 0 0; padding-left: 18px; }
+.algo-box li { margin-bottom: 3px; }
+.final { border-left: 4px solid var(--good); background: #eef8f2; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: .92rem; }
+#trace h3 { font-family: "Segoe UI", system-ui, sans-serif; font-size: .95rem; margin: 10px 0 4px; }
+#trace ol { margin-top: 0; }

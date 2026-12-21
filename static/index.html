@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>Exam Timetable Generator</h1>
-  <p>Clash-free exam scheduling with graph coloring: Welsh-Powell, DSatur and exact backtracking</p>
+  <p>Clash-free exam scheduling with graph coloring: Merge Sort + Greedy, and a BFS 2-slot check</p>
 </header>
 
 <main>
@@ -31,12 +31,14 @@
     <textarea id="input" spellcheck="false" placeholder="Ali: CS101, MTH101&#10;Sara: CS101, ENG101"></textarea>
 
     <h2>2. Options</h2>
-    <fieldset>
-      <legend>Algorithms</legend>
-      <label class="check"><input type="checkbox" value="welsh_powell" checked> Welsh-Powell (greedy)</label>
-      <label class="check"><input type="checkbox" value="dsatur" checked> DSatur (greedy)</label>
-      <label class="check"><input type="checkbox" value="backtracking" checked> Backtracking (exact)</label>
-    </fieldset>
+    <div class="algo-box">
+      <b>Algorithms used</b>
+      <ol>
+        <li><b>Merge Sort</b> orders courses by number of clashes (most first).</li>
+        <li><b>Greedy</b> gives each course the first slot its clashing courses do not use.</li>
+        <li><b>BFS</b> checks whether all exams fit in just 2 slots.</li>
+      </ol>
+    </div>
     <div class="row">
       <label>First exam day <input type="date" id="start"></label>
       <label class="check"><input type="checkbox" id="weekends" checked> Skip weekends</label>
@@ -52,6 +54,7 @@
   <section class="panel output-panel">
     <div id="stats" class="stats"></div>
     <div id="comparison"></div>
+    <div id="final" class="final"></div>
 
     <nav class="tabs" id="tabs">
       <button data-tab="graph" class="active">Conflict graph</button>
@@ -75,7 +78,7 @@
       <input id="student-search" placeholder="Search student...">
       <div id="students"></div>
     </div>
-    <div class="tab" id="tab-trace"><ol id="trace"></ol></div>
+    <div class="tab" id="tab-trace"><div id="trace"></div></div>
   </section>
 </main>
 
