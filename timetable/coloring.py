@@ -46,9 +46,11 @@ def welsh_powell(graph):
                     assign color to v
             color = color + 1
 
-    Time : O(V log V) for sorting + O(V^2) for the passes in the worst case
-           (each of up to V passes scans V vertices) -> O(V^2 + E)
-    Space: O(V)
+    Time : O(V log V) for sorting
+           + C passes, each scanning V vertices and the edges of the still
+             uncolored ones -> O(C * (V + E)),  C = colors used <= max_degree + 1
+           Worst case (complete graph, C = V, E ~ V^2/2) -> O(V^3)
+    Space: O(V) for the order and the coloring
     """
     order = sorted(graph, key=lambda v: (-len(graph[v]), v))
     coloring = {}
