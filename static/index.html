@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam Timetable Generator — Graph Coloring</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Exam Timetable Generator</h1>
+  <p>Clash-free exam scheduling with graph coloring: Welsh-Powell, DSatur and exact backtracking</p>
+</header>
+
+<main>
+  <section class="panel input-panel">
+    <h2>1. Enrollment data</h2>
+    <label>Sample dataset
+      <select id="dataset"></select>
+    </label>
+    <label>Or upload a file (.txt or .csv)
+      <input type="file" id="file" accept=".txt,.csv">
+    </label>
+    <label>Format
+      <select id="format">
+        <option value="text">Student: Course1, Course2, ...</option>
+        <option value="csv">CSV rows: student,course</option>
+      </select>
+    </label>
+    <textarea id="input" spellcheck="false" placeholder="Ali: CS101, MTH101&#10;Sara: CS101, ENG101"></textarea>
+
+    <h2>2. Options</h2>
+    <fieldset>
+      <legend>Algorithms</legend>
+      <label class="check"><input type="checkbox" value="welsh_powell" checked> Welsh-Powell (greedy)</label>
+      <label class="check"><input type="checkbox" value="dsatur" checked> DSatur (greedy)</label>
+      <label class="check"><input type="checkbox" value="backtracking" checked> Backtracking (exact)</label>
+    </fieldset>
+    <div class="row">
+      <label>First exam day <input type="date" id="start"></label>
+      <label class="check"><input type="checkbox" id="weekends" checked> Skip weekends</label>
+    </div>
+    <label>Sessions per day (one per line)
+      <textarea id="sessions" class="short">09:00 - 12:00
+14:00 - 17:00</textarea>
+    </label>
+    <button id="run">Generate timetable</button>
+    <p id="error" class="error"></p>
+  </section>
+
+  <section class="panel output-panel">
+    <div id="stats" class="stats"></div>
+    <div id="comparison"></div>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="graph" class="active">Conflict graph</button>
+      <button data-tab="timetable">Timetable</button>
+      <button data-tab="students">Student view</button>
+      <button data-tab="trace">Step trace</button>
+    </nav>
+    <div class="row view-select">
+      <label>Show result of
+        <select id="view-algo"></select>
+      </label>
+    </div>
+
+    <div class="tab active" id="tab-graph">
+      <div id="network"></div>
+      <div id="legend" class="legend"></div>
+      <p class="hint">Each node is a course. An edge means at least one student takes both courses (edge label = shared students). Node color = exam slot.</p>
+    </div>
+    <div class="tab" id="tab-timetable"><div id="timetable"></div></div>
+    <div class="tab" id="tab-students">
+      <input id="student-search" placeholder="Search student...">
+      <div id="students"></div>
+    </div>
+    <div class="tab" id="tab-trace"><ol id="trace"></ol></div>
+  </section>
+</main>
+
+<footer>Analysis of Algorithms — Problem-Based Learning project</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

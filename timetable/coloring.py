@@ -176,7 +176,7 @@ def backtracking(graph, max_steps=2_000_000):
     lower = _greedy_clique_size(graph)
     _add_trace(trace, f"Lower bound (size of a clique found greedily): {lower}")
 
-    state = {"ops": 0}
+    state = {"ops": upper_result["operations"]}  # include the DSatur bound
     best_coloring = upper_result["coloring"]
 
     def try_color(i, k, coloring):
