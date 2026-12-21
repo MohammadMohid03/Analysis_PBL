@@ -107,4 +107,6 @@ static/                    Web interface (HTML, CSS, JavaScript)
 datasets/                  Sample inputs
 tests/                     pytest unit tests
 docs/REPORT_NOTES.md       Pseudocode, dry run and complexity analysis for the report
+docs/Analysis_PBL_Report.docx  Project report (Word)
+docs/screenshots/          Screenshots of the interface used in the report
 ```
