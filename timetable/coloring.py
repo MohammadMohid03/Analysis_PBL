@@ -13,6 +13,7 @@ import time
 from collections import deque
 
 TRACE_LIMIT = 300  # stop storing trace lines after this many
+STEP_LIMIT = 2000  # structured steps kept for the UI step player
 
 
 def _add_trace(trace, msg):
@@ -98,6 +99,7 @@ def greedy_coloring(graph):
     _add_trace(trace, "Sorted order (degree): " + ", ".join(f"{v}({len(graph[v])})" for v in order))
 
     slot = {}
+    steps = []  # structured steps for the UI's step-by-step player
     for v in order:
         used = set()
         for u in graph[v]:
@@ -111,8 +113,12 @@ def greedy_coloring(graph):
         slot[v] = c
         busy = ", ".join(_slot(x) for x in sorted(used)) or "none"
         _add_trace(trace, f"{v}: neighbours use [{busy}] -> {_slot(c)}")
+        if len(steps) < STEP_LIMIT:
+            steps.append({"type": "assign", "course": v, "used": sorted(used), "slot": c})
 
-    return _result("Merge Sort + Greedy", slot, counter["ops"], trace)
+    res = _result("Merge Sort + Greedy", slot, counter["ops"], trace)
+    res.update(order=order, steps=steps)
+    return res
 
 
 # ---------------------------------------------------------------------------
@@ -138,8 +144,13 @@ def bfs_two_coloring(graph):
     """
     slot = {}
     trace = []
+    steps = []
     ops = 0
     components = 0
+
+    def step(item):
+        if len(steps) < STEP_LIMIT:
+            steps.append(item)
     for start in sorted(graph):
         if start in slot:
             continue
@@ -147,6 +158,7 @@ def bfs_two_coloring(graph):
         slot[start] = 0
         queue = deque([start])
         _add_trace(trace, f"Component {components}: start BFS at {start} -> {_slot(0)}")
+        step({"type": "start", "course": start, "slot": 0})
         while queue:
             v = queue.popleft()
             for u in sorted(graph[v]):
@@ -155,15 +167,18 @@ def bfs_two_coloring(graph):
                     slot[u] = 1 - slot[v]
                     queue.append(u)
                     _add_trace(trace, f"visit {u} from {v} -> {_slot(slot[u])}")
+                    step({"type": "visit", "course": u, "from": v, "slot": slot[u]})
                 elif slot[u] == slot[v]:
                     _add_trace(trace, f"CLASH: {v} and {u} both need {_slot(slot[v])} "
                                       f"-> odd cycle, 2 slots are NOT enough")
+                    step({"type": "clash", "a": v, "b": u, "slot": slot[v]})
                     res = _result("BFS 2-slot check", {}, ops, trace)
-                    res.update(bipartite=False, conflict=[v, u], components=components)
+                    res.update(bipartite=False, conflict=[v, u], components=components,
+                               steps=steps, partial=dict(slot))
                     return res
     _add_trace(trace, f"No clash found in {components} component(s): 2 slots are enough")
     res = _result("BFS 2-slot check", slot, ops, trace)
-    res.update(bipartite=True, conflict=None, components=components)
+    res.update(bipartite=True, conflict=None, components=components, steps=steps)
     return res
 
 

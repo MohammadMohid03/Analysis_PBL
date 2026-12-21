@@ -28,12 +28,16 @@ timetable is used (2 is the minimum whenever any clash exists). Otherwise the gr
 
 ## Features
 
-- Load a sample dataset, paste enrollments, or upload a `.txt` / `.csv` file
-- Colored, interactive **conflict graph** (edge label = number of shared students)
-- Dated **timetable** with configurable sessions per day and weekend skipping
-- **Student view** that lists each student's exams to show there are no clashes
-- **Step trace** of the merge steps, slot choices and BFS visits, which can be used for the dry run
-- **Comparison table** with slots used, time (ms), basic operation count and validity
+- **Three ways to enter data:** one-click examples, type or paste, or drag and drop a `.txt` / `.csv` file.
+  A live counter shows how many students and courses were found and points to badly formatted lines.
+- **Exam settings:** first exam day, any number of daily sessions, and an option to skip weekends.
+- **Summary card:** the number of slots and days and why the final timetable was chosen.
+- **Timetable** grouped by day, with **Download CSV** and **Print** buttons.
+- **Students** tab: every student's personal exam list, with search.
+- **Clash graph** with a **step-by-step player**. *Watch Greedy* places courses one at a time in Merge Sort
+  order, and *Watch BFS* shows the 2-slot check, including the clash that ends it. Useful for the demo.
+- **Algorithm details:** a comparison table (slots, time, basic steps, clash-free) and the full Merge Sort, Greedy and BFS traces.
+- Press **Ctrl + Enter** to generate. The layout also works on phones.
 
 ## How to run
 

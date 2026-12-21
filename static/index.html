@@ -3,86 +3,168 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Exam Timetable Generator — Graph Coloring</title>
+  <title>Exam Timetable Generator</title>
   <link rel="stylesheet" href="/static/style.css">
   <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
 </head>
 <body>
-<header>
-  <h1>Exam Timetable Generator</h1>
-  <p>Clash-free exam scheduling with graph coloring: Merge Sort + Greedy, and a BFS 2-slot check</p>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">📅</span>
+    <div>
+      <h1>Exam Timetable Generator</h1>
+      <p>Builds a clash-free exam schedule using Merge Sort, Greedy and BFS</p>
+    </div>
+  </div>
+  <button class="ghost" id="help-btn">How it works</button>
 </header>
 
-<main>
-  <section class="panel input-panel">
-    <h2>1. Enrollment data</h2>
-    <label>Sample dataset
-      <select id="dataset"></select>
-    </label>
-    <label>Or upload a file (.txt or .csv)
-      <input type="file" id="file" accept=".txt,.csv">
-    </label>
-    <label>Format
-      <select id="format">
-        <option value="text">Student: Course1, Course2, ...</option>
-        <option value="csv">CSV rows: student,course</option>
-      </select>
-    </label>
-    <textarea id="input" spellcheck="false" placeholder="Ali: CS101, MTH101&#10;Sara: CS101, ENG101"></textarea>
+<main class="layout">
+  <!-- ======================= INPUT ======================= -->
+  <section class="card input-card" aria-label="Input">
+    <div class="step-title"><span class="num">1</span> Who takes which course?</div>
 
-    <h2>2. Options</h2>
-    <div class="algo-box">
-      <b>Algorithms used</b>
-      <ol>
-        <li><b>Merge Sort</b> orders courses by number of clashes (most first).</li>
-        <li><b>Greedy</b> gives each course the first slot its clashing courses do not use.</li>
-        <li><b>BFS</b> checks whether all exams fit in just 2 slots.</li>
-      </ol>
+    <div class="seg" role="tablist" id="input-mode">
+      <button role="tab" data-mode="examples" class="on">Examples</button>
+      <button role="tab" data-mode="type">Type / paste</button>
+      <button role="tab" data-mode="upload">Upload file</button>
     </div>
-    <div class="row">
-      <label>First exam day <input type="date" id="start"></label>
-      <label class="check"><input type="checkbox" id="weekends" checked> Skip weekends</label>
+
+    <div class="mode" id="mode-examples">
+      <div id="example-list" class="example-list"></div>
     </div>
-    <label>Sessions per day (one per line)
-      <textarea id="sessions" class="short">09:00 - 12:00
-14:00 - 17:00</textarea>
-    </label>
-    <button id="run">Generate timetable</button>
-    <p id="error" class="error"></p>
-  </section>
 
-  <section class="panel output-panel">
-    <div id="stats" class="stats"></div>
-    <div id="comparison"></div>
-    <div id="final" class="final"></div>
+    <div class="mode hidden" id="mode-upload">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".txt,.csv" hidden>
+        <span class="drop-icon">⬆</span>
+        <b>Drop a .txt or .csv file here</b>
+        <span>or click to choose one</span>
+      </label>
+      <p class="muted small">CSV needs one row per enrollment: <code>student,course</code></p>
+    </div>
 
-    <nav class="tabs" id="tabs">
-      <button data-tab="graph" class="active">Conflict graph</button>
-      <button data-tab="timetable">Timetable</button>
-      <button data-tab="students">Student view</button>
-      <button data-tab="trace">Step trace</button>
-    </nav>
-    <div class="row view-select">
-      <label>Show result of
-        <select id="view-algo"></select>
+    <div class="editor-wrap">
+      <div class="editor-head">
+        <span class="muted small" id="format-label">One student per line: <code>Name: Course1, Course2</code></span>
+        <button class="link" id="clear-btn">Clear</button>
+      </div>
+      <textarea id="input" spellcheck="false" placeholder="Ali: CS101, MTH101, PHY101&#10;Sara: CS101, ENG101"></textarea>
+      <div class="live" id="live"></div>
+    </div>
+
+    <div class="step-title"><span class="num">2</span> Exam settings</div>
+    <div class="settings">
+      <label class="field">First exam day
+        <input type="date" id="start">
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="weekends" checked>
+        <span class="track"><span class="thumb"></span></span>
+        No exams on weekends
       </label>
     </div>
+    <div class="field">
+      <span>Exam sessions each day</span>
+      <div id="sessions" class="sessions"></div>
+      <button class="link" id="add-session">+ Add session</button>
+    </div>
 
-    <div class="tab active" id="tab-graph">
-      <div id="network"></div>
-      <div id="legend" class="legend"></div>
-      <p class="hint">Each node is a course. An edge means at least one student takes both courses (edge label = shared students). Node color = exam slot.</p>
+    <button class="primary" id="run">
+      <span class="btn-label">Generate timetable</span>
+      <span class="kbd">Ctrl + Enter</span>
+    </button>
+    <div class="error hidden" id="error" role="alert"></div>
+  </section>
+
+  <!-- ======================= OUTPUT ======================= -->
+  <section class="card output-card" aria-label="Results">
+    <div id="empty" class="empty">
+      <div class="empty-icon">🗓️</div>
+      <h2>Your timetable will appear here</h2>
+      <p>Pick an example or enter your own data, then press <b>Generate timetable</b>.</p>
     </div>
-    <div class="tab" id="tab-timetable"><div id="timetable"></div></div>
-    <div class="tab" id="tab-students">
-      <input id="student-search" placeholder="Search student...">
-      <div id="students"></div>
+
+    <div id="results" class="hidden">
+      <div class="summary" id="summary"></div>
+
+      <nav class="tabs" role="tablist" id="tabs">
+        <button data-tab="timetable" class="on">Timetable</button>
+        <button data-tab="students">Students</button>
+        <button data-tab="graph">Clash graph</button>
+        <button data-tab="details">Algorithm details</button>
+      </nav>
+
+      <!-- Timetable -->
+      <div class="tab" id="tab-timetable">
+        <div class="toolbar">
+          <span class="muted small" id="tt-caption"></span>
+          <div class="toolbar-actions">
+            <button class="ghost small-btn" id="csv-btn">Download CSV</button>
+            <button class="ghost small-btn" id="print-btn">Print</button>
+          </div>
+        </div>
+        <div id="timetable" class="days"></div>
+      </div>
+
+      <!-- Students -->
+      <div class="tab hidden" id="tab-students">
+        <div class="toolbar">
+          <input id="student-search" class="search" placeholder="Search a student by name…">
+          <span class="muted small" id="student-count"></span>
+        </div>
+        <div id="students" class="student-grid"></div>
+      </div>
+
+      <!-- Graph + step player -->
+      <div class="tab hidden" id="tab-graph">
+        <div class="toolbar">
+          <div class="seg small-seg" id="graph-mode">
+            <button data-gmode="final" class="on">Final result</button>
+            <button data-gmode="greedy">Watch Greedy</button>
+            <button data-gmode="bfs">Watch BFS</button>
+          </div>
+        </div>
+        <div class="order-strip hidden" id="order-strip"></div>
+        <div class="graph-box">
+          <div id="network"></div>
+        </div>
+        <div class="player hidden" id="player">
+          <button class="icon" id="p-first" title="First step">⏮</button>
+          <button class="icon" id="p-prev" title="Previous step">◀</button>
+          <button class="icon play" id="p-play" title="Play / pause">▶</button>
+          <button class="icon" id="p-next" title="Next step">▶|</button>
+          <button class="icon" id="p-last" title="Last step">⏭</button>
+          <input type="range" id="p-range" min="0" value="0" aria-label="Step">
+          <span class="muted small" id="p-count"></span>
+        </div>
+        <div class="caption" id="caption"></div>
+        <div id="legend" class="legend"></div>
+        <p class="muted small">Each circle is a course. A line means at least one student takes both courses (the number on the line is how many). The color is the exam slot.</p>
+      </div>
+
+      <!-- Details -->
+      <div class="tab hidden" id="tab-details">
+        <div id="comparison"></div>
+        <div id="traces"></div>
+      </div>
     </div>
-    <div class="tab" id="tab-trace"><div id="trace"></div></div>
   </section>
 </main>
 
-<footer>Analysis of Algorithms — Problem-Based Learning project</footer>
+<dialog id="help">
+  <h2>How it works</h2>
+  <ol class="how">
+    <li><b>Find the clashes.</b> Two courses clash if any student takes both, so they can't have their exams at the same time. Each course is a point in a graph, and each clash is a line between two points.</li>
+    <li><b>Merge Sort</b> puts the courses in order, starting with the ones that have the most clashes. These are the hardest to place, so they go first.</li>
+    <li><b>Greedy</b> takes the courses in that order and gives each one the earliest slot that none of its clashing courses already uses.</li>
+    <li><b>BFS</b> checks whether every exam could fit in just <b>2 slots</b>. If it can and greedy used more, the 2-slot timetable is used instead.</li>
+  </ol>
+  <p class="muted small">Tip: open <b>Clash graph → Watch Greedy</b> to see the algorithm place each course one step at a time.</p>
+  <form method="dialog"><button class="primary slim">Got it</button></form>
+</dialog>
+
+<footer>Analysis of Algorithms · Problem-Based Learning project</footer>
 <script src="/static/app.js"></script>
 </body>
 </html>
