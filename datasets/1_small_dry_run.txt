@@ -1,0 +1,8 @@
+# Small dataset used for the hand dry run in the report.
+# Format:  Student: Course1, Course2, ...
+Ali: CS101, MTH101, PHY101
+Sara: CS101, ENG101
+Usman: MTH101, CS201
+Ayesha: PHY101, ENG101
+Bilal: CS201, ISL101
+Hina: ENG101, ISL101

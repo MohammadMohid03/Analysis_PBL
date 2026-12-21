@@ -1,0 +1,15 @@
+# Crown graph with 4 pairs (8 courses). Course XiA clashes with XjB when i != j.
+# The graph is bipartite, so 2 slots are enough, but plain greedy in this
+# vertex order needs 4 slots. Shows that greedy is NOT always optimal.
+S01: X1A, X2B
+S02: X1A, X3B
+S03: X1A, X4B
+S04: X2A, X1B
+S05: X2A, X3B
+S06: X2A, X4B
+S07: X3A, X1B
+S08: X3A, X2B
+S09: X3A, X4B
+S10: X4A, X1B
+S11: X4A, X2B
+S12: X4A, X3B

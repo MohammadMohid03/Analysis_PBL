@@ -1,0 +1,5 @@
+# Dense case: one student takes all 6 courses -> every pair of courses
+# clashes (complete graph K6), so exactly 6 slots are required.
+Zain: AI301, DB301, NET301, OS301, SE301, HCI301
+Maria: AI301, DB301
+Omar: OS301, SE301
